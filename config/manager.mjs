@@ -31,14 +31,14 @@ const staging = `${home}.next`;
 try {
 	fs.rmSync(staging, { recursive: true, force: true });
 	fs.mkdirSync(staging, { recursive: true });
-	// `.zip`, not `.vsix`: Windows PowerShell's Expand-Archive refuses any other extension.
 	const archive = path.join(staging, 'manager.zip');
 	const response = await ask(`https://open-vsx.org/api/${publisher}/${name}/${latest}/file/${publisher}.${name}-${latest}.vsix`);
 	if (!response.ok) throw new Error(`could not download ${ID} ${latest} (HTTP ${response.status})`);
 	fs.writeFileSync(archive, Buffer.from(await response.arrayBuffer()));
-	unzip(archive, staging);
+	const output = unzip(archive, staging);
 	if (!fs.existsSync(path.join(staging, 'extension', 'package.json'))) {
-		throw new Error(`${archive} unpacked without an extension/package.json in it`);
+		const landed = fs.readdirSync(staging, { recursive: true }).slice(0, 20).join(', ');
+		throw new Error(`${archive} unpacked without an extension/package.json in it (found: ${landed}) ${output}`);
 	}
 	fs.writeFileSync(path.join(staging, 'version.txt'), `${latest}\n`);
 } catch (error) {
@@ -84,11 +84,16 @@ async function ask(url, attempts = 4) {
 	throw last;
 }
 
-/** A VSIX is a zip, and neither node nor this repository has an unzipper. */
+/**
+ * A VSIX is a zip, and neither node nor this repository has an unzipper. Windows' own tar reads
+ * zip, unlike the Git tar a PATH may find first; Expand-Archive left manager 0.4.0 without its manifest.
+ */
 function unzip(from, into) {
 	const run =
 		process.platform === 'win32'
-			? spawnSync('powershell', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${from}' -DestinationPath '${into}' -Force`])
+			? spawnSync(path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', from, '-C', into])
 			: spawnSync('unzip', ['-q', '-o', from, '-d', into]);
-	if (run.status !== 0) throw new Error(`could not unpack ${from}: ${run.stderr?.toString().trim() || `exit ${String(run.status)}`}`);
+	const output = `${run.error?.message ?? ''} ${run.stdout?.toString() ?? ''} ${run.stderr?.toString() ?? ''}`.trim();
+	if (run.status !== 0) throw new Error(`could not unpack ${from}: ${output || `exit ${String(run.status)}`}`);
+	return output;
 }

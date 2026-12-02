@@ -9,7 +9,7 @@
 	// `@types/node` here is far newer than the node `engines.vscode` runs on, so a
 	// node API added after that floor compiles clean and throws on the oldest
 	// supported editor. Nothing catches it but running there:
-	// `npm run test:integration:desktop -- --vscode-version=1.91.1`.
+	// `npm run test:integration:desktop -- --vscode-version=1.103.0`.
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
 		"lib": ["ES2020"],

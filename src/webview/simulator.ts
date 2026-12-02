@@ -2,7 +2,7 @@
  * Our half of the simulator document; upstream's page is the other half in the
  * same window. The extension reaches us over `webview.postMessage`, and we reach
  * the simulator over `window.postMessage`, since it posts at `window.parent`,
- * which the prelude points back at this window, and accepts only that source.
+ * which VS Code points back at this window, and accepts only that source.
  */
 import {
 	FROM_SHELL,
@@ -24,10 +24,6 @@ import css from './simulator.css';
 const style = document.createElement('style');
 style.textContent = css;
 document.head.append(style);
-
-// `Notifications` captures window.parent once, at construction, and 1.91.1
-// leaves it undefined: the first notification throws without this.
-(window as { parent: Window }).parent = window;
 
 // Upstream unregisters the service worker controlling its document and reloads;
 // here that worker serves every webview file. Only the method it asks is stubbed.

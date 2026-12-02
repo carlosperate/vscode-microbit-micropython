@@ -6,6 +6,8 @@
   the "Run in simulator" command performs this as well.
 - The simulator shows a loading spinner until the board appears, instead of
   an empty panel on slower connections like vscode.dev.
+- Needs VS Code 1.103 or later, as the micro:bit manager extension requires it
+  and will be the oldest tested version.
 
 ## v0.6.0 - 2026/09/28
 
