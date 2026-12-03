@@ -1,6 +1,6 @@
 # Release Notes
 
-## v0.7.0 - Unreleased
+## v0.6.1 - 2026/12/03
 
 - The "open simulator" command has been removed to keep the list lean, since
   the "Run in simulator" command performs this as well.
